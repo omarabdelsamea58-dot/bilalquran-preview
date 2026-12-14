@@ -158,3 +158,12 @@ if 'Alif to Ayah \u2014' not in h:
     h = h[:anchor] + foot + h[anchor:] if anchor > 0 else h + foot
 open('v2/index.html','w',encoding='utf-8').write(h)
 print('patched9 footer')
+
+# patched10: Bilal approved a 6:00 p.m. Cairo start; booking config stays at 18:00.
+# teacher.jpg (1200x1500) contains his full head; anchor the mobile crop to the top so it is never cut off.
+h = open('v2/index.html',encoding='utf-8').read()
+h = h.replace('5:00 p.m.', '6:00 p.m.')
+photo_css = '<style id="teacher-photo-fix">.teacher-photo img{object-position:50% 0%}@media (max-width:820px){.teacher-photo{aspect-ratio:4/5 !important;overflow:hidden}.teacher-photo img{display:block;width:100% !important;height:100% !important;object-fit:cover !important;object-position:50% 0% !important}}</style>'
+h = h if 'teacher-photo-fix' in h else h.replace('</head>', photo_css + '</head>', 1)
+open('v2/index.html','w',encoding='utf-8').write(h)
+print('patched10 6pm', h.count('6:00 p.m.'), '5pm left', h.count('5:00 p.m.'), 'photo fix', 'teacher-photo-fix' in h)
