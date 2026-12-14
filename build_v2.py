@@ -118,3 +118,9 @@ if 'Do I need to know Arabic' not in h:
     if j > 0: h = h[:j] + faq + h[j:]
 open('v2/index.html','w',encoding='utf-8').write(h)
 print('patched4 faq now', 'Do I need to know Arabic' in h)
+
+h = open('v2/index.html',encoding='utf-8').read()
+faqfix5 = '<script>document.querySelectorAll(\'a[href="#faq"]\').forEach(function(a){a.addEventListener(\'click\',function(e){e.preventDefault();e.stopPropagation();function go(){var s=[].slice.call(document.querySelectorAll(\'summary\')).filter(function(x){return x.textContent.indexOf(\'Do I need to know Arabic\')>-1;})[0];if(s){s.scrollIntoView();window.scrollBy(0,-160);}}go();setTimeout(go,600);setTimeout(go,1400);},true);});</script>'
+h = h.replace('</body>', faqfix5 + '</body>', 1)
+open('v2/index.html','w',encoding='utf-8').write(h)
+print('patched5')
