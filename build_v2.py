@@ -233,3 +233,22 @@ if tabbar_at != -1:
     h = head + tail
 open('v2/index.html', 'w', encoding='utf-8').write(h)
 print('patched15 eyebrow left', h.count('FROM ALIF TO AYAH'), 'backslash left', h.count("Qur\\'an"), 'faq tabs', len(re.findall(r'href="#faq"', h)))
+# patched16: the live page now already contains the Availability section
+# and an FAQ tab, so the older insertions duplicated both. Remove the
+# second Availability section block and any extra FAQ tab in the tab bar.
+h = open('v2/index.html', encoding='utf-8').read()
+section_tags = list(re.finditer(r'<section[^>]*\bid="([^"]+)"', h))
+avail = [m for m in section_tags if m.group(1) == 'availability']
+for dup in reversed(avail[1:]):
+    following = [m.start() for m in section_tags if m.start() > dup.start()]
+    end = following[0] if following else h.find('</main>', dup.start())
+    h = h[:dup.start()] + h[end:]
+tabbar_at = h.find('<nav class="tabbar"')
+if tabbar_at != -1:
+    head, tail = h[:tabbar_at], h[tabbar_at:]
+    faq_tabs = list(re.finditer(r'<a[^>]*href="#faq(?:-questions)?"[^>]*>.*?</a>', tail, flags=re.S))
+    for dup in reversed(faq_tabs[1:]):
+        tail = tail[:dup.start()] + tail[dup.end():]
+    h = head + tail
+open('v2/index.html', 'w', encoding='utf-8').write(h)
+print('patched16 availability count', h.count('id="availability"'), 'section order', re.findall(r'<section[^>]*\bid="([^"]+)"', h))
