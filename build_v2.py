@@ -150,3 +150,11 @@ faqfix8 = '<script>document.addEventListener(\'click\',function(e){var a=e.targe
 h = h.replace('</body>', faqfix8 + '</body>', 1)
 open('v2/index.html','w',encoding='utf-8').write(h)
 print('patched8 faq-questions', h.count('faq-questions'))
+
+h = open('v2/index.html',encoding='utf-8').read()
+if 'Alif to Ayah \u2014' not in h:
+    foot = '<footer style="text-align:center;padding:36px 20px 110px;color:#c7cede"><p><strong style="color:#fff">Alif to Ayah \u2014 Qur\'an, Tajweed &amp; Arabic Reading with Bilal Mohamed</strong></p><p><a style="color:#d8a94e" href="https://instagram.com/alif_to_ayah">Instagram @alif_to_ayah</a></p></footer>'
+    anchor = h.rfind('<nav')
+    h = h[:anchor] + foot + h[anchor:] if anchor > 0 else h + foot
+open('v2/index.html','w',encoding='utf-8').write(h)
+print('patched9 footer')
