@@ -130,3 +130,9 @@ faqfix6 = '<script>document.addEventListener(\'click\',function(e){var a=e.targe
 h = h.replace('</body>', faqfix6 + '</body>', 1)
 open('v2/index.html','w',encoding='utf-8').write(h)
 print('patched6')
+
+h = open('v2/index.html',encoding='utf-8').read()
+h = re.sub(r'<script>document\.querySelectorAll\(\'a\[href="#faq"\]\'\).*?</script>', '', h, flags=re.S)
+h = re.sub(r'<script>document\.addEventListener\(\'click\',function\(e\)\{var a=e\.target\.closest.*?</script>', '', h, flags=re.S)
+open('v2/index.html','w',encoding='utf-8').write(h)
+print('patched7 faqfix scripts left', h.count('#faq'))
