@@ -2,10 +2,10 @@ import re, os, urllib.request
 src = urllib.request.urlopen('https://bilalquran.com/', timeout=30).read().decode('utf-8', 'replace')
 open('original-index.html','w',encoding='utf-8').write(src)
 h = src
+print('assets:', re.findall(r'(?:src|href)="([^"]+)"', src)[:25])
 def rep(a,b,c=0):
     global h
     h = h.replace(a,b) if c==0 else h.replace(a,b,c)
-# absolute asset URLs so original CSS/JS/images load in preview
 rep('src="/', 'src="https://bilalquran.com/')
 rep("src='/", "src='https://bilalquran.com/")
 rep('href="/', 'href="https://bilalquran.com/')
@@ -14,72 +14,60 @@ rep('src="assets/', 'src="https://bilalquran.com/assets/')
 rep('href="assets/', 'href="https://bilalquran.com/assets/')
 rep('url(/', 'url(https://bilalquran.com/')
 rep('url(assets/', 'url(https://bilalquran.com/assets/')
-# hero
 rep('From the first letter to a full ayah.', "Ijazah in Hafs 'an 'Asim \u00b7 30+ students taught one-to-one across Canada, Australia, the US, Turkey, and the UK", 1)
 rep('Quran and Arabic, taught properly.', 'From the first letter to a full ayah.')
 rep("Arabic, Quran, Tajweed and Islamic studies teacher. Al-Azhar graduate. Ijazahs in Hafs 'an 'Asim, Tuhfat al-Atfal and Al-Jazariyyah.", "I'm Bilal Mohamed, a student at Al-Azhar University in Cairo. I teach Arabic reading, Qur'an with tajweed, and Islamic studies to non-Arabic speakers \u2014 one-to-one online, in English.")
 rep('Request a free 30-minute trial', 'Book your free 30-minute trial')
 rep('See packages', 'See prices')
 rep('href="#packages"', 'href="#prices"')
-# teacher
 rep('Quran &amp; Arabic teacher \u00b7 Al-Azhar graduate', "Bilal Mohamed \u00b7 Qur'an, Tajweed &amp; Arabic Reading Teacher")
-rep('Quran & Arabic teacher \u00b7 Al-Azhar graduate', "Bilal Mohamed \u00b7 Qur'an, Tajweed & Arabic Reading Teacher")
 rep('Al-Azhar graduate in Arabic and Islamic studies', 'Student at Al-Azhar University in Cairo')
 rep("Ijazahs in Hafs 'an 'Asim, Tuhfat al-Atfal and Al-Jazariyyah", "Ijazah in Hafs 'an 'Asim with a connected sanad; ijazahs in Tuhfat al-Atfal and Al-Jazariyyah")
 rep('Over a year teaching students from Canada to Australia', '30+ students taught one-to-one across Canada, Australia, the US, Turkey, and the UK. Every lesson plan is built around each student\'s goal')
-rep('>Bilal<', '>Meet your teacher<', 1)
-# lessons heading and cards (reorder by rewriting first three lesson articles, add fourth)
-rep('Three ways to start', 'What I teach')
-rep('Start where you are. The free trial is for finding out which one fits.', 'Arabic reading first \u2014 my specialty \u2014 then Qur\'an, ijazah and Islamic studies.')
-# how it works headings
+h = re.sub(r'(THE TEACHER.*?<h[12][^>]*>)\s*Bilal\s*(</h[12]>)', r'\1Meet your teacher\2', h, count=1, flags=re.S|re.I)
+rep('Meet on Zoom', 'Start your plan')
 rep('Pick a package and a time', 'Book your free trial')
 rep('Send the request', 'Meet on Zoom for 30 minutes')
-rep('Meet on Zoom', 'Start your plan')
-# booking heading and timezone default label
-rep('Request a lesson in three steps', 'Book your free 30-minute trial')
-rep('Request your lesson', 'Book your free 30-minute trial')
 rep('Cairo \u00b7 GMT+2', 'Select your time zone')
 rep('Cairo \u00b7 GMT+3', 'Select your time zone')
-# footer line before copyright
 rep('\u00a9', "Alif to Ayah \u2014 Qur'an, Tajweed &amp; Arabic Reading with Bilal Mohamed<br>\u00a9", 1)
-# global forbidden phrases
 rep('Al-Azhar graduate in Arabic and Islamic studies', 'student at Al-Azhar University in Cairo')
 rep('Al-Azhar graduate', 'student at Al-Azhar University in Cairo')
 rep('Over a year teaching', 'Teaching')
-# ---- inserted sections in original visual style ----
-S = '<section style="max-width:1100px;margin:0 auto;padding:56px 20px;font-family:inherit;color:#f5efe0">'
+S = '<section id="%s" style="max-width:1100px;margin:0 auto;padding:56px 20px;color:#f5efe0">'
 H = '<p style="color:#d8a94e;letter-spacing:.25em;font-size:13px;font-weight:700">%s</p><h2 style="font-size:34px;line-height:1.15;margin:10px 0 18px;color:#fff">%s</h2>'
 C = '<div style="background:#111a30;border:1px solid #26345a;border-radius:18px;padding:22px;margin:14px 0"><h3 style="color:#fff;margin:0 0 8px;font-size:20px">%s</h3><p style="color:#c7cede;line-height:1.6;margin:0">%s</p></div>'
-who = S + (H % ('WHO IT IS FOR','Who these lessons are for')) + (C % ('Children','Boys and girls learning to read Arabic and the Qur\'an. For children under 6, a parent joins the lesson.')) + (C % ('Adult brothers','Adult brothers who want to read the Qur\'an correctly, memorise, or study Islam in a structured way.')) + (C % ('Ijazah students','Students who already recite and want an ijazah in Hafs \'an \'Asim with a connected sanad.')) + (C % ('New Muslims &amp; non-Arabic speakers','No Arabic is needed to start. Lessons are explained in English, step by step.')) + '</section>'
-policy = S + (H % ('LESSON POLICY','Lesson policy')) + (C % ('Simple, fair terms','Your first 30-minute trial is free; after the trial, lessons are prepaid. Reschedule or arrange a makeup lesson with at least 1 hour\'s notice. Cancelling within 1 hour counts as a completed lesson. Your package stays valid for the duration of your course. If you stop, unused lessons are refunded.')) + '</section>'
-subjects = S + (H % ('WHAT I TEACH','What I teach')) + (C % ('1. Arabic Reading \u2014 From Zero to Full Reading','My specialty. Using the Noor Al-Bayan curriculum, you learn the Arabic letters and their sounds, then join them step by step until you can read full words and verses of the Qur\'an on your own.')) + (C % ('2. Qur\'an &amp; Tajweed \u2014 All Levels','Reading, recitation and memorisation with correct tajweed, from your first surah to advanced correction.')) + (C % ('3. Ijazah Track \u2014 $12/hour','Recite the Qur\'an with tajweed and work towards an ijazah in Hafs \'an \'Asim with a connected sanad.')) + (C % ('4. Islamic Studies','Usul al-din, fiqh, hadith, tafsir, seerah, and stories of the prophets \u2014 with materials chosen for your level and goal.')) + '</section>'
+who = (S%'who') + (H % ('WHO IT IS FOR','Who these lessons are for')) + (C % ('Children','Boys and girls learning to read Arabic and the Qur\'an. For children under 6, a parent joins the lesson.')) + (C % ('Adult brothers','Adult brothers who want to read the Qur\'an correctly, memorise, or study Islam in a structured way.')) + (C % ('Ijazah students','Students who already recite and want an ijazah in Hafs \'an \'Asim with a connected sanad.')) + (C % ('New Muslims &amp; non-Arabic speakers','No Arabic is needed to start. Lessons are explained in English, step by step.')) + '</section>'
+policy = (S%'policy') + (H % ('LESSON POLICY','Lesson policy')) + (C % ('Simple, fair terms','Your first 30-minute trial is free; after the trial, lessons are prepaid. Reschedule or arrange a makeup lesson with at least 1 hour\'s notice. Cancelling within 1 hour counts as a completed lesson. Your package stays valid for the duration of your course. If you stop, unused lessons are refunded.')) + '</section>'
+subjects = (S%'lessons') + (H % ('LESSONS','What I teach')) + (C % ('1. Arabic Reading \u2014 From Zero to Full Reading','My specialty. Using the Noor Al-Bayan curriculum, you learn the Arabic letters and their sounds, then join them step by step until you can read full words and verses of the Qur\'an on your own.')) + (C % ('2. Qur\'an &amp; Tajweed \u2014 All Levels','Reading, recitation and memorisation with correct tajweed, from your first surah to advanced correction.')) + (C % ('3. Ijazah Track \u2014 $12/hour','Recite the Qur\'an with tajweed and work towards an ijazah in Hafs \'an \'Asim with a connected sanad.')) + (C % ('4. Islamic Studies','Usul al-din, fiqh, hadith, tafsir, seerah, and stories of the prophets \u2014 with materials chosen for your level and goal.')) + '</section>'
+faq_items = [('Do I need to know Arabic before I start?','No. Starting from zero, we use the Noor Al-Bayan curriculum, from the first letter to full reading.'),('How are lessons held, and in what language?','One-to-one on Zoom, in English. For children under 6, a parent joins the lesson.'),('Can I join from my country and time zone?','Yes \u2014 students in Canada, Australia, the US, Turkey, and the UK. Availability is 5:00 p.m.\u20134:30 a.m. Cairo, every day except Monday; select your time zone when booking.'),('Is the trial really free?','Yes. Your first 30-minute trial is free and no card is required.'),('How do I pay?','Lessons are paid in advance in USD; payment details are shared on WhatsApp.'),('What if I need to move a lesson?','Reschedule or arrange a makeup with at least 1 hour\'s notice; cancelling within 1 hour counts as a completed lesson.'),('What if I stop?','Unused lessons are refunded.'),('Do you teach children?','Yes, boys and girls. For children under 6, a parent joins.'),('What is the ijazah track?','Recite with tajweed towards an ijazah in Hafs \'an \'Asim with a connected sanad \u2014 $12/hour.')]
+faq = (S%'faq') + (H % ('QUESTIONS','Before you book')) + ''.join('<details style="background:#111a30;border:1px solid #26345a;border-radius:16px;padding:18px 20px;margin:12px 0"><summary style="color:#fff;font-weight:700;cursor:pointer">'+q+'</summary><p style="color:#c7cede;line-height:1.6">'+a+'</p></details>' for q,a in faq_items) + '</section>'
+avail = (S%'availability') + (H % ('AVAILABILITY','When lessons run')) + (C % ('5:00 p.m.\u20134:30 a.m. Cairo time','Every day except Monday. Regular lessons are $8/hour pro-rata ($4 for 30 minutes, $6 for 45 minutes, $12 for 90 minutes); the ijazah track is $12/hour. Prices are in USD and payment details are shared on WhatsApp.')) + '</section>'
+def find_ci(marker):
+    m = re.search(re.escape(marker), h, re.I)
+    print('marker', marker, bool(m))
+    return m.start() if m else -1
+def section_span(marker):
+    i = find_ci(marker)
+    if i < 0: return None
+    j = h.rfind('<section', 0, i)
+    k = h.find('</section>', i)
+    if j < 0 or k < 0: return None
+    return (j, k + len('</section>'))
 def insert_before(marker, block):
     global h
-    i = h.find(marker)
-    if i < 0:
-        print('MARKER NOT FOUND:', marker); return
-    j = h.rfind('<section', 0, i)
-    if j < 0: j = i
-    h = h[:j] + block + h[j:]
-insert_before('HOW IT WORKS', who)
-insert_before('BOOK A LESSON', policy)
-insert_before('HOW IT WORKS', subjects)
-# availability + ijazah price note before prices section content
-insert_before('PRICES', S + (H % ('AVAILABILITY','When lessons run')) + (C % ('5:00 p.m.\u20134:30 a.m. Cairo time','Every day except Monday. Regular lessons are $8/hour pro-rata ($4 for 30 minutes, $6 for 45 minutes, $12 for 90 minutes); the ijazah track is $12/hour. Prices are in USD and payment details are shared on WhatsApp.')) + '</section>')
-# FAQ replacement: swap details blocks between QUESTIONS and GET IN TOUCH if present
-faq_items = [('Do I need to know Arabic before I start?','No. Starting from zero, we use the Noor Al-Bayan curriculum, from the first letter to full reading.'),('How are lessons held, and in what language?','One-to-one on Zoom, in English. For children under 6, a parent joins the lesson.'),('Can I join from my country and time zone?','Yes \u2014 students in Canada, Australia, the US, Turkey, and the UK. Availability is 5:00 p.m.\u20134:30 a.m. Cairo, every day except Monday; select your time zone when booking.'),('Is the trial really free?','Yes. Your first 30-minute trial is free and no card is required.'),('How do I pay?','Lessons are paid in advance in USD; payment details are shared on WhatsApp.'),('What if I need to move a lesson?','Reschedule or arrange a makeup with at least 1 hour\'s notice; cancelling within 1 hour counts as a completed lesson.'),('What if I stop?','Unused lessons are refunded.'),('Do you teach children?','Yes, boys and girls. For children under 6, a parent joins.'),('What is the ijazah track?','Recite with tajweed towards an ijazah in Hafs \'an \'Asim with a connected sanad \u2014 $12/hour.')]
-faq_html = ''.join('<details style="background:#111a30;border:1px solid #26345a;border-radius:16px;padding:18px 20px;margin:12px 0"><summary style="color:#fff;font-weight:700;cursor:pointer">'+q+'</summary><p style="color:#c7cede;line-height:1.6">'+a+'</p></details>' for q,a in faq_items)
-qi = h.find('QUESTIONS'); gi = h.find('GET IN TOUCH')
-if qi >= 0 and gi > qi:
-    seg = h[qi:gi]
-    seg2 = re.sub(r'<details.*?</details>', '', seg, flags=re.S)
-    if seg2 != seg:
-        h = h[:qi] + seg2 + faq_html + h[gi:]
-        print('FAQ replaced')
-    else:
-        h = h[:gi] + S + (H % ('QUESTIONS','Before you book')) + faq_html + '</section>' + h[gi:]
-        print('FAQ inserted (no details found)')
-# FAQ nav link in bottom app nav: insert before last Contact link
+    sp = section_span(marker)
+    if sp: h = h[:sp[0]] + block + h[sp[0]:]
+def replace_section(marker, block):
+    global h
+    sp = section_span(marker)
+    if sp: h = h[:sp[0]] + block + h[sp[1]:]
+replace_section('Three ways to start', subjects)
+insert_before('Three simple steps', who)
+insert_before('charged by the minute', avail)
+replace_section('Before you book', faq)
+insert_before('Request a lesson in three steps', policy)
+rep('Request a lesson in three steps', 'Book your free 30-minute trial')
 idx = h.rfind('>Contact<')
 if idx > 0:
     astart = h.rfind('<a', 0, idx)
@@ -87,7 +75,8 @@ if idx > 0:
         link = h[astart:idx].replace('href="#contact"','href="#faq"').replace("href='#contact'","href='#faq'")
         h = h[:astart] + link + '>FAQ</a>' + h[astart:]
         print('FAQ nav added')
+extra = '<style>nav[aria-label="App"]{grid-template-columns:repeat(5,1fr)!important}section{scroll-margin-top:90px}</style>'
+h = h.replace('</body>', extra + '</body>', 1) if '</body>' in h else h + extra
 os.makedirs('v2', exist_ok=True)
 open('v2/index.html','w',encoding='utf-8').write(h)
-print('written v2/index.html', len(h), 'original', len(src))
-print('forbidden left:', h.count('Al-Azhar graduate'), h.count('Over a year teaching'))
+print('written', len(h), 'original', len(src), 'forbidden', h.count('Al-Azhar graduate'), h.count('Over a year teaching'))
