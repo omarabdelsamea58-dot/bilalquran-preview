@@ -80,3 +80,16 @@ h = h.replace('</body>', extra + '</body>', 1) if '</body>' in h else h + extra
 os.makedirs('v2', exist_ok=True)
 open('v2/index.html','w',encoding='utf-8').write(h)
 print('written', len(h), 'original', len(src), 'forbidden', h.count('Al-Azhar graduate'), h.count('Over a year teaching'))
+
+h = open('v2/index.html',encoding='utf-8').read()
+h = h.replace('Over a year teaching, students who started from zero now read on their own', '30+ students taught one-to-one across Canada, Australia, the US, Turkey, and the UK. Every lesson plan is built around each student goal')
+h = re.sub(r'Ijazahs in Hafs.{0,30}Asim, Tuhfat', "Ijazah in Hafs 'an 'Asim with a connected sanad; ijazahs in Tuhfat", h)
+if 'Who these lessons are for' not in h:
+    i = h.find('id="how"')
+    j = h.rfind('<section', 0, i) if i > 0 else -1
+    print('who insert at', i, j)
+    if j > 0: h = h[:j] + who + h[j:]
+faqfix = '<script>document.querySelectorAll(\'a[href="#faq"]\').forEach(function(a){a.addEventListener(\'click\',function(e){e.preventDefault();var t=document.getElementById(\'faq\');if(t){t.scrollIntoView({behavior:\'smooth\'});}});});</script>'
+h = h.replace('</body>', faqfix + '</body>', 1)
+open('v2/index.html','w',encoding='utf-8').write(h)
+print('patched', 'Who these lessons are for' in h, h.count('Al-Azhar graduate'), h.count('Over a year'))
