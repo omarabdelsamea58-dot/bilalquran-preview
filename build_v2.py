@@ -173,3 +173,45 @@ h = open('v2/index.html', encoding='utf-8').read()
 h = h.replace('an student', 'a student')
 open('v2/index.html', 'w', encoding='utf-8').write(h)
 print('patched11 a student', h.count('a student'), 'an student left', h.count('an student'))
+
+# patched12: Contact links must land on #contact in one tap (same approach as faqfix8).
+# The native anchor stops short at the booking widget on the first tap because
+# layout above #contact shifts during the smooth scroll; recalculating the
+# target after short delays lands on the contact section directly.
+h = open('v2/index.html', encoding='utf-8').read()
+contactfix = '<script id="contactfix">document.addEventListener(\'click\',function(e){var a=e.target.closest?e.target.closest(\'a[href="#contact"]\'):null;if(!a)return;var t=document.getElementById(\'contact\');if(!t)return;e.preventDefault();e.stopPropagation();function go(){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:\'smooth\'})}go();setTimeout(go,400);setTimeout(go,1000);},true);</script>'
+h = h if 'id="contactfix"' in h else h.replace('</body>', contactfix + '</body>', 1)
+open('v2/index.html', 'w', encoding='utf-8').write(h)
+print('patched12 contactfix', h.count('contactfix'))
+# patched13: logical section order (Bilal approved): what I teach -> who it is
+# for -> teacher photo/about -> packages, instead of packages first. Section
+# blocks are sliced between their opening tags, so ids/anchors move with them
+# and all original markup, texts and styles are preserved exactly.
+h = open('v2/index.html', encoding='utf-8').read()
+order_ids = ['packages', 'teacher', 'lessons', 'who', 'availability']
+matches = {sid: re.search(r'<section[^>]*\bid="' + sid + '"', h) for sid in order_ids}
+if all(matches.values()) and [matches[s].start() for s in order_ids] == sorted(m.start() for m in matches.values()):
+    starts = {sid: matches[sid].start() for sid in order_ids}
+    blocks = {
+        'packages': h[starts['packages']:starts['teacher']],
+        'teacher': h[starts['teacher']:starts['lessons']],
+        'lessons': h[starts['lessons']:starts['who']],
+        'who': h[starts['who']:starts['availability']],
+    }
+    h = h[:starts['packages']] + blocks['lessons'] + blocks['who'] + blocks['teacher'] + blocks['packages'] + h[starts['availability']:]
+open('v2/index.html', 'w', encoding='utf-8').write(h)
+print('patched13 section order', re.findall(r'<section[^>]*\bid="([^"]+)"', h))
+
+# patched14: hero headline = "From Alif to Ayah" in the original hero font
+# (Poppins, as in styles.css h1), with the smaller subline directly under it:
+# "Qur'an and Arabic, taught properly." in the same font family/weight.
+# The old eyebrow repeated the new headline, so it is dropped; the rest of
+# the hero copy, CTAs and design are untouched.
+h = open('v2/index.html', encoding='utf-8').read()
+if 'hero-subline' not in h:
+    h = re.sub(r'<p class="eyebrow[^"]*">\s*From Alif to Ayah\s*</p>\s*', '', h, count=1, flags=re.I)
+    h = re.sub(r'(<h1[^>]*>).*?(</h1>)', r'\1From Alif to Ayah\2<p class="hero-subline">Qur\'an and Arabic, taught properly.</p>', h, count=1, flags=re.S)
+    hero_css = '<style id="hero-headline-fix">.hero h1{font-family:Poppins,system-ui,sans-serif}.hero-subline{font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:clamp(1.25rem,5vw,1.75rem);line-height:1.3;letter-spacing:-.01em;color:var(--gold-light,#e8c877);margin:-.35rem 0 1.1rem}</style>'
+    h = h.replace('</head>', hero_css + '</head>', 1)
+open('v2/index.html', 'w', encoding='utf-8').write(h)
+print('patched14 hero headline', h.count('From Alif to Ayah'), 'subline', h.count('hero-subline'))
