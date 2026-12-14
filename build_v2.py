@@ -167,3 +167,9 @@ photo_css = '<style id="teacher-photo-fix">.teacher-photo img{object-position:50
 h = h if 'teacher-photo-fix' in h else h.replace('</head>', photo_css + '</head>', 1)
 open('v2/index.html','w',encoding='utf-8').write(h)
 print('patched10 6pm', h.count('6:00 p.m.'), '5pm left', h.count('5:00 p.m.'), 'photo fix', 'teacher-photo-fix' in h)
+
+# patched11: fix typo "an student" -> "a student".
+h = open('v2/index.html', encoding='utf-8').read()
+h = h.replace('an student', 'a student')
+open('v2/index.html', 'w', encoding='utf-8').write(h)
+print('patched11 a student', h.count('a student'), 'an student left', h.count('an student'))
