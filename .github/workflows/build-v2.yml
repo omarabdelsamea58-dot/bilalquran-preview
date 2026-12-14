@@ -1,0 +1,22 @@
+name: Build v2 preview from live site
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - build_v2.py
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build v2
+        run: python3 build_v2.py
+      - name: Commit v2
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add v2/index.html original-index.html
+          git diff --cached --quiet || git commit -m "Build v2 preview from live site design"
+          git push
