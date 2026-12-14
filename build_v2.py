@@ -93,3 +93,11 @@ faqfix = '<script>document.querySelectorAll(\'a[href="#faq"]\').forEach(function
 h = h.replace('</body>', faqfix + '</body>', 1)
 open('v2/index.html','w',encoding='utf-8').write(h)
 print('patched', 'Who these lessons are for' in h, h.count('Al-Azhar graduate'), h.count('Over a year'))
+
+h = open('v2/index.html',encoding='utf-8').read()
+h = h.replace("Ijazah in Hafs 'an 'Asim, and ijazahs in Tuhfat", "Ijazah in Hafs 'an 'Asim with a connected sanad, and ijazahs in Tuhfat")
+h = h.replace('Teaching, students who started at zero now reciting with Tajweed', '30+ students in Canada, Australia, the US, Turkey, and the UK; every lesson plan is built around each student goal')
+faqfix2 = '<script>document.querySelectorAll(\'a[href="#faq"]\').forEach(function(a){a.removeAttribute(\'data-tab\');a.addEventListener(\'click\',function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var t=document.getElementById(\'faq\');if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-80,behavior:\'smooth\'});}},true);});</script>'
+h = h.replace('</body>', faqfix2 + '</body>', 1)
+open('v2/index.html','w',encoding='utf-8').write(h)
+print('patched2')
