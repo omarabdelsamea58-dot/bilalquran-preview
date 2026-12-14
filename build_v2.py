@@ -101,3 +101,9 @@ faqfix2 = '<script>document.querySelectorAll(\'a[href="#faq"]\').forEach(functio
 h = h.replace('</body>', faqfix2 + '</body>', 1)
 open('v2/index.html','w',encoding='utf-8').write(h)
 print('patched2')
+
+h = open('v2/index.html',encoding='utf-8').read()
+faqfix3 = '<script>document.querySelectorAll(\'a[href="#faq"]\').forEach(function(a){a.addEventListener(\'click\',function(e){e.preventDefault();e.stopPropagation();function go(){var t=document.getElementById(\'faq\');if(t){t.scrollIntoView();window.scrollBy(0,-80);}}go();setTimeout(go,500);setTimeout(go,1200);},true);});</script>'
+h = h.replace('</body>', faqfix3 + '</body>', 1)
+open('v2/index.html','w',encoding='utf-8').write(h)
+print('patched3')
