@@ -136,3 +136,17 @@ h = re.sub(r'<script>document\.querySelectorAll\(\'a\[href="#faq"\]\'\).*?</scri
 h = re.sub(r'<script>document\.addEventListener\(\'click\',function\(e\)\{var a=e\.target\.closest.*?</script>', '', h, flags=re.S)
 open('v2/index.html','w',encoding='utf-8').write(h)
 print('patched7 faqfix scripts left', h.count('#faq'))
+
+h = open('v2/index.html',encoding='utf-8').read()
+h = re.sub(r'<section id="faq".*?</section>', '', h, flags=re.S)
+faq2 = faq.replace('id="faq"', 'id="faq-questions"')
+h = h.replace('href="#faq"', 'href="#faq-questions"')
+anchor = h.rfind('<nav')
+if anchor < 0: anchor = h.rfind('</main>')
+if anchor < 0: anchor = h.rfind('</body>')
+print('faq2 insert anchor', anchor)
+h = h[:anchor] + faq2 + h[anchor:]
+faqfix8 = '<script>document.addEventListener(\'click\',function(e){var a=e.target.closest?e.target.closest(\'a[href="#faq-questions"]\'):null;if(!a)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();function go(){var t=document.getElementById(\'faq-questions\');if(t){window.scrollTo(0,t.getBoundingClientRect().top+window.scrollY-84);}}go();setTimeout(go,400);setTimeout(go,1000);},true);</script>'
+h = h.replace('</body>', faqfix8 + '</body>', 1)
+open('v2/index.html','w',encoding='utf-8').write(h)
+print('patched8 faq-questions', h.count('faq-questions'))
