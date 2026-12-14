@@ -215,3 +215,21 @@ if 'hero-subline' not in h:
     h = h.replace('</head>', hero_css + '</head>', 1)
 open('v2/index.html', 'w', encoding='utf-8').write(h)
 print('patched14 hero headline', h.count('From Alif to Ayah'), 'subline', h.count('hero-subline'))
+
+# patched15: hero eyebrow markup wraps the text in a span, so patched14 did
+# not drop the duplicated "FROM ALIF TO AYAH" eyebrow, and its regex
+# replacement left a literal backslash in "Qur\'an". Fix both, and remove a
+# duplicated FAQ tab (the live tab bar already has one) so the mobile tab
+# bar keeps five items and Contact stays fully visible/tappable.
+h = open('v2/index.html', encoding='utf-8').read()
+h = re.sub(r'<p class="eyebrow[^"]*">.*?FROM ALIF TO AYAH.*?</p>\s*', '', h, count=1, flags=re.I | re.S)
+h = h.replace("Qur\\'an", "Qur'an")
+tabbar_at = h.find('<nav class="tabbar"')
+if tabbar_at != -1:
+    head, tail = h[:tabbar_at], h[tabbar_at:]
+    faq_tabs = list(re.finditer(r'<a[^>]*href="#faq"[^>]*>.*?</a>', tail, flags=re.S))
+    for dup in reversed(faq_tabs[1:]):
+        tail = tail[:dup.start()] + tail[dup.end():]
+    h = head + tail
+open('v2/index.html', 'w', encoding='utf-8').write(h)
+print('patched15 eyebrow left', h.count('FROM ALIF TO AYAH'), 'backslash left', h.count("Qur\\'an"), 'faq tabs', len(re.findall(r'href="#faq"', h)))
