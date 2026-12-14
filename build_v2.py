@@ -107,3 +107,14 @@ faqfix3 = '<script>document.querySelectorAll(\'a[href="#faq"]\').forEach(functio
 h = h.replace('</body>', faqfix3 + '</body>', 1)
 open('v2/index.html','w',encoding='utf-8').write(h)
 print('patched3')
+
+h = open('v2/index.html',encoding='utf-8').read()
+print('sections in src:', re.findall(r'<section[^>]*>', src))
+print('faq present:', 'Do I need to know Arabic' in h, h.count('id="faq"'))
+if 'Do I need to know Arabic' not in h:
+    i = h.lower().find('questions before booking')
+    j = h.rfind('<section', 0, i) if i > 0 else -1
+    print('faq insert at', i, j)
+    if j > 0: h = h[:j] + faq + h[j:]
+open('v2/index.html','w',encoding='utf-8').write(h)
+print('patched4 faq now', 'Do I need to know Arabic' in h)
