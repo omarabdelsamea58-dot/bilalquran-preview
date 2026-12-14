@@ -124,3 +124,9 @@ faqfix5 = '<script>document.querySelectorAll(\'a[href="#faq"]\').forEach(functio
 h = h.replace('</body>', faqfix5 + '</body>', 1)
 open('v2/index.html','w',encoding='utf-8').write(h)
 print('patched5')
+
+h = open('v2/index.html',encoding='utf-8').read()
+faqfix6 = '<script>document.addEventListener(\'click\',function(e){var a=e.target.closest?e.target.closest(\'a[href="#faq"]\'):null;if(!a)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();function go(){var s=[].slice.call(document.querySelectorAll(\'summary\')).filter(function(x){return x.textContent.indexOf(\'Do I need to know Arabic\')>-1;})[0];if(s){s.scrollIntoView();window.scrollBy(0,-160);}}go();setTimeout(go,600);setTimeout(go,1400);},true);</script>'
+h = h.replace('</body>', faqfix6 + '</body>', 1)
+open('v2/index.html','w',encoding='utf-8').write(h)
+print('patched6')
